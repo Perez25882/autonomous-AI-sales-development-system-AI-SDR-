@@ -48,4 +48,31 @@ Keep the first deployment simple. Do not add Redis, Celery, Kubernetes, vector d
 - GitHub: source of truth, issues, pull requests, CI.
 
 ## Project status
-This blueprint is a specification, not a claim that the application has already been implemented or deployed.
+Milestone 0 (foundation) is implemented: app shell, environment validation, health endpoint, tests, and CI. It has **not been deployed**. Everything in the release objective above is still to be built; see `docs/ROADMAP.md` and `docs/checklists/M0.md`.
+
+## Local setup
+Requires Node.js 24 (see `.nvmrc`; 22.13 or later also works) and npm.
+
+```bash
+npm ci
+cp .env.example .env.local   # optional: the app runs with no configuration
+npm run dev                  # http://localhost:3000
+```
+
+| Command | Purpose |
+|---|---|
+| `npm run lint` | ESLint; warnings fail |
+| `npm test` | Unit tests |
+| `npm run build` | Production build; fails on invalid configuration |
+| `npm run test:e2e` | Browser tests against the production build, so run `npm run build` first |
+| `npm run check` | All of the above, in order |
+
+Browser tests need Chromium once: `npx playwright install chromium`.
+
+### Layout
+- `src/app/`: pages and the `/api/health` route
+- `src/lib/`: environment validation, status reporting, logging
+- `tests/unit/`, `tests/e2e/`: Vitest and Playwright tests
+
+### Health endpoint
+`GET /api/health` returns 200 when configuration is valid and 503 when it is not. `configured_unverified` means settings are present but no connection has been tested. The response never includes variable names or values; the server log names the variable to fix.

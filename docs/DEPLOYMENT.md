@@ -17,11 +17,27 @@
 Cloud session availability depends on Claude plan and account permissions. Do not paste credentials into chat.
 
 ## Vercel
-1. Import the GitHub repository into Vercel.
-2. Set the correct application root directory if using a monorepo.
-3. Add only the required environment variables in Vercel Project Settings.
-4. Enable preview deployments.
+No deployment exists yet. Before the first one, check Vercel's current terms to confirm that your plan, the free Hobby plan in particular, permits commercial use.
+
+1. Import the GitHub repository into Vercel. The application is at the repository root and the framework preset is Next.js; no build overrides are needed.
+2. Set the Node.js version to 24.x.
+3. Add environment variables in Project Settings only when they are needed. M0 needs none. `.env.example` lists the supported names.
+4. Enable preview deployments, and keep Deployment Protection on for previews.
 5. Deploy from a feature branch first; promote only after checking the preview.
+
+Verify a deployment:
+
+```bash
+curl -i https://<deployment-host>/api/health
+```
+
+Expect HTTP 200 and `"status":"ok"`. A protected preview returns a Vercel login response instead, so open it in a signed-in browser.
+
+### Configuration failures
+- The build stops with `Invalid environment configuration`, naming the variable and the fix but never the value.
+- If configuration becomes invalid at runtime, `/api/health` returns 503 and the server log has a `configuration_invalid` event naming the variable.
+- A secret or `service_role` key in a `NEXT_PUBLIC_` variable is rejected. Rotate that key in Supabase, because it may already have been exposed.
+- `NEXT_PUBLIC_` values can be fixed into the build, so redeploy after changing them.
 
 ## Supabase
 1. Create a project.

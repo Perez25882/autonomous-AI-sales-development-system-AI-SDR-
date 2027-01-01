@@ -1,21 +1,31 @@
+# Secrets and local configuration
 .env
 .env.*
 !.env.example
+.claude/settings.local.json
+.vercel/
+
+# Dependencies and generated output
+node_modules/
+.next/
+next-env.d.ts
+coverage/
+playwright-report/
+test-results/
 .venv/
 venv/
 __pycache__/
 .pytest_cache/
-.next/
-node_modules/
-dist/
-build/
-coverage/
-playwright-report/
-test-results/
-.DS_Store
-*.log
+
+# Anchored to the root so source folders such as src/lib/storage/ stay tracked
+/dist/
+/build/
+/storage/
+/uploads/
+
+# Local data that must never be committed
+browser-profiles/
 *.sqlite
 *.db
-storage/
-uploads/
-browser-profiles/
+*.log
+.DS_Store
