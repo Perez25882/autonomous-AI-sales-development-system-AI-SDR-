@@ -201,3 +201,19 @@ begin
   return new;
 end $$;
 create trigger guard before insert or update on app.scoring_models for each row execute function app.guard_scoring_model();
+
+-- Deleting a prospect also deletes the copies of their words in datasets.
+-- Privacy outranks keeping an old dataset version complete.
+create function app.forget_examples() returns trigger
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  delete from app.dataset_examples where source_id = old.id;
+  return old;
+end $$;
+revoke execute on function app.forget_examples() from public;
+create index on app.dataset_examples (source_id);
+create trigger forget after delete on app.messages for each row execute function app.forget_examples();
+create trigger forget after delete on app.drafts for each row execute function app.forget_examples();
+create trigger forget after delete on app.outcomes for each row execute function app.forget_examples();

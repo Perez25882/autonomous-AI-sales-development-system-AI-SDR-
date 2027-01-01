@@ -1,19 +1,17 @@
 import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
 import { formatIssues, readEnv } from './src/lib/env.js';
 
+// src/proxy.js adds the content security policy to pages, with a nonce for each
+// request. Shared demos set a stricter one of their own.
 const securityHeaders = [
-  // Script and style sources are not restricted yet: that needs per-request
-  // nonces, which belong with the authenticated app in M1.
-  {
-    key: 'Content-Security-Policy',
-    value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
-  },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Referrer-Policy', value: 'same-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
   { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+  { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
 ];
+// Demos may be framed by this app's own preview.
+const framed = '/((?!api/demos/|demo/).*)';
 
 export default function config(phase) {
   if (phase === PHASE_PRODUCTION_BUILD) {
@@ -26,8 +24,13 @@ export default function config(phase) {
   return {
     poweredByHeader: false,
     reactStrictMode: true,
+    experimental: { serverActions: { bodySizeLimit: '1.5mb' } },
     async headers() {
-      return [{ source: '/:path*', headers: securityHeaders }];
+      return [
+        { source: '/:path*', headers: securityHeaders },
+        { source: framed, headers: [{ key: 'X-Frame-Options', value: 'DENY' }] },
+        { source: '/api/:path((?!demos/).*)', headers: [{ key: 'Content-Security-Policy', value: "default-src 'none'; frame-ancestors 'none'" }] },
+      ];
     },
   };
 }

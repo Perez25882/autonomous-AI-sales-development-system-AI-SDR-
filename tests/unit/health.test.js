@@ -1,44 +1,42 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '../../src/app/api/health/route.js';
 
-const URL_VAR = 'NEXT_PUBLIC_SUPABASE_URL';
-const KEY_VAR = 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY';
+const CORE = {
+  NEXT_PUBLIC_SUPABASE_URL: 'https://example-ref.supabase.co',
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_example',
+  // Nothing listens on port 1, so the connection is refused at once.
+  DATABASE_URL: 'postgres://app_server:hidden-password@127.0.0.1:1/postgres',
+  OWNER_EMAIL: 'owner@example.com',
+  APP_URL: 'https://app.example',
+};
+const configure = (values) => Object.keys(CORE).forEach((name) => vi.stubEnv(name, values[name]));
 
 describe('GET /api/health', () => {
-  beforeEach(() => {
-    vi.stubEnv(URL_VAR, undefined);
-    vi.stubEnv(KEY_VAR, undefined);
-  });
+  beforeEach(() => vi.spyOn(console, 'error').mockImplementation(() => {}));
 
-  it('is healthy and reports integrations as not configured', async () => {
-    const response = GET();
+  it('says setup is required when nothing is configured', async () => {
+    configure({});
+    const response = await GET();
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
-    const body = await response.json();
-    expect(body).toEqual({
-      status: 'ok',
-      checks: { configuration: 'valid', supabase: 'not_configured', ai: 'not_configured' },
-      time: expect.any(String),
-    });
+    expect(await response.json()).toMatchObject({ status: 'setup_required', checks: { configuration: 'valid', database: 'not_configured' } });
   });
 
-  it('does not claim a connection it has not verified', async () => {
-    vi.stubEnv(URL_VAR, 'https://example-ref.supabase.co');
-    vi.stubEnv(KEY_VAR, 'sb_publishable_example');
-    const body = await GET().json();
-    expect(body.checks.supabase).toBe('configured_unverified');
+  it('returns 503 when the database cannot be reached, without saying where it is', async () => {
+    configure(CORE);
+    const response = await GET();
+    expect(response.status).toBe(503);
+    const text = await response.text();
+    expect(JSON.parse(text).checks.configuration).toBe('valid');
+    expect(text).not.toMatch(/127\.0\.0\.1|hidden-password|example-ref/);
   });
 
   it('returns 503 without revealing values or variable names', async () => {
-    vi.stubEnv(URL_VAR, 'https://example-ref.supabase.co');
-    vi.stubEnv(KEY_VAR, 'sb_secret_example');
-    const response = GET();
+    configure({ ...CORE, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_secret_example' });
+    const response = await GET();
     expect(response.status).toBe(503);
     const text = await response.text();
-    expect(JSON.parse(text)).toMatchObject({
-      status: 'misconfigured',
-      checks: { configuration: 'invalid', supabase: 'unknown' },
-    });
+    expect(JSON.parse(text)).toMatchObject({ status: 'misconfigured', checks: { configuration: 'invalid' } });
     expect(text).not.toMatch(/sb_secret|example-ref|NEXT_PUBLIC/);
   });
 });

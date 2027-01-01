@@ -25,8 +25,8 @@ describe('startup configuration log', () => {
     expect(JSON.parse(line)).toMatchObject({
       level: 'error',
       event: 'configuration_invalid',
-      issues: [{ variable: KEY_VAR }],
     });
+    expect(JSON.parse(line).issues.map(({ variable }) => variable)).toContain(KEY_VAR);
     expect(line).not.toMatch(/sb_secret_example|example-ref/);
   });
 });

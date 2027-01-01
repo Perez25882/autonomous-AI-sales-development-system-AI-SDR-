@@ -1,0 +1,20 @@
+[project]
+name = "training"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["peft", "torch", "transformers"]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "ruff==0.17.8"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "UP", "I", "SIM"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

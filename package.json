@@ -12,7 +12,9 @@
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
+    "test:unit": "vitest run --project unit",
     "test:e2e": "playwright test",
+    "db:migrate": "node scripts/migrate.mjs",
     "check": "npm run lint && npm run test && npm run build && npm run test:e2e"
   },
   "dependencies": {
@@ -26,6 +28,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.63.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
