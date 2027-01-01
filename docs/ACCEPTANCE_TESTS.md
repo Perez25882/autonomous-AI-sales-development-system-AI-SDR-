@@ -9,8 +9,7 @@ Files: `D` = `tests/integration/database.test.js`, `W` = `tests/integration/work
 
 ## Foundation
 - [x] Fresh clone installs with documented commands
-- [x] Lint, tests and production build pass on a development machine
-- [ ] The same checks pass in CI. **Not run:** GitHub Actions cannot start until the account's billing problem is solved
+- [x] `npm run verify` passes on a development machine: audits, lint, Python, unit, integration and browser tests, and the production build. This is the release gate; CI is optional
 - [x] Health endpoint is truthful (`U`, `E/setup`)
 - [x] Missing or wrong settings give clear errors without leaking values (`U`, `E/setup`)
 

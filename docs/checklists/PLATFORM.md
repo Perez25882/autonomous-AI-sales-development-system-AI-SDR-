@@ -13,11 +13,12 @@
 - [x] Analytics, activity log, settings and connection tests
 - [x] Unit, integration, browser, accessibility and Python tests
 - [x] Deployment files and documents
-- [ ] CI run. **Blocked by GitHub billing**
+- [x] One local command for every check, `npm run verify`, as the release gate
 - [ ] Live services and deployment. **Owner**
 - [ ] Licence. **Owner**
 
 ## Decisions
+- **Local verification is the release gate.** CI is optional and no CI service is paid for.
 - **Supabase only.** Firebase would be a second copy of the same data.
 - **No queue service.** Jobs are database rows with locks; volume does not justify more.
 - **Email is the only automatic channel.** Other channels are written here, sent by the owner, and recorded. Their official APIs need approvals and consent that do not exist yet.

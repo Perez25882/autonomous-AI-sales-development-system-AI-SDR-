@@ -34,7 +34,7 @@ Do not attempt full autonomous sales in release one.
 - Frontend and application API: Next.js (JavaScript) on Vercel.
 - Database, authentication, storage: Supabase.
 - Research and agent services: Python + FastAPI, deployed to Render only when needed.
-- Scheduled jobs for the initial free deployment: GitHub Actions or Supabase-supported scheduling; keep schedules conservative and observable.
+- Scheduled jobs: a daily Vercel schedule, or any scheduler that calls `/api/cron`.
 - Browser verification: Playwright.
 - AI: provider-neutral adapter. Start with an optional OpenRouter free-model adapter and deterministic fallbacks. No provider is mandatory for core CRUD, search records, scoring, or tests.
 - MCP: expose narrowly scoped, read-only-by-default tools to Claude Code. Require explicit confirmation for writes and external actions.
@@ -45,7 +45,7 @@ Keep the first deployment simple. Do not add Redis, Celery, Kubernetes, vector d
 - Vercel: web app and lightweight server routes.
 - Supabase: Postgres, Auth, Storage.
 - Render: optional Python API for longer-running research jobs. Free services may sleep; design for cold starts and do not promise always-on execution.
-- GitHub: source of truth, issues, pull requests, CI.
+- GitHub: source of truth, issues, pull requests. CI is optional.
 
 ## Project status
 The whole workflow is built and tested on one machine, including the real database, sign-in server and research service. It is **not deployed**, and the live outside services still have to be connected by the owner. `docs/ACCEPTANCE_TESTS.md` says what has been tested, what stood in for an outside service, and what has not been tested.
@@ -73,18 +73,40 @@ npm run dev                  # http://localhost:3000, shows what is not configur
 
 To use it with real data, follow `docs/DEPLOYMENT.md` for Supabase, then `cp .env.example .env.local` and fill in the core group.
 
+### Verify before a release
+**The release gate is `npm run verify`, run locally.** A change is ready to merge when it passes. GitHub Actions is optional: no check there is required, and the one workflow runs only when started by hand.
+
+Once per machine, run `npx playwright install chromium`. Docker must be running. Then:
+
+```bash
+npm ci
+npm run verify
+```
+
+It stops at the first failure. Each part can also be run alone:
+
 | Command | Purpose |
 |---|---|
-| `docker compose up --detach --wait` | Start the test database and sign-in server |
+| `npm run audit:npm` | Known vulnerabilities in npm packages; high and critical fail |
+| `npm run audit:python` | Known vulnerabilities in the locked Python packages; any fails |
 | `npm run lint` | ESLint; warnings fail |
+| `npm run test:python` | Ruff and pytest for both Python services |
+| `npm run test:services` | Start the test database and sign-in server in Docker |
 | `npm test` | Unit tests, and integration tests against the test database |
 | `npm run build` | Production build; fails on invalid configuration |
-| `npm run test:e2e` | Browser tests against the production build; run `npm run build` first |
-| `npm run check` | The four checks above, in order |
-| `npm run db:migrate` | Apply migrations, using `MIGRATION_DATABASE_URL` |
-| `uv run pytest` in `services/research` | Research service tests |
+| `npm run test:e2e` | Playwright tests against the production build; run `npm run build` first |
 
-Browser tests need Chromium once: `npx playwright install chromium`.
+`docker compose down --volumes` removes the test services. They hold invented data only, listen on this machine only and have no password.
+
+The research tests without npm:
+
+```bash
+cd services/research
+uv run ruff check .
+uv run pytest
+```
+
+`npm run db:migrate` applies migrations, using `MIGRATION_DATABASE_URL`. It is not part of verification.
 
 ### Layout
 - `src/app/`: pages, server actions and API routes

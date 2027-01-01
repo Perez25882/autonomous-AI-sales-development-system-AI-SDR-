@@ -13,12 +13,12 @@
 | M8 Email channel | Yes | Met against a stand-in; Resend test pending |
 | M9 Hardening | Yes | Independent review and licence choice pending |
 
-"Pending" items need the owner; see `docs/DEPLOYMENT.md`. Test evidence is in `docs/ACCEPTANCE_TESTS.md`.
+"Pending" items need the owner; see `docs/DEPLOYMENT.md`. Test evidence is in `docs/ACCEPTANCE_TESTS.md`. The release gate is `npm run verify`, run locally.
 
 ## M0 — Foundation
 - Inspect repo and establish baseline.
 - Create app skeleton and clean project structure.
-- Add lint, tests, CI, `.env.example`, environment validation.
+- Add lint, tests, `.env.example`, environment validation. CI is optional.
 - Add `/api/health` or equivalent.
 - Add deployment and local setup docs.
 - Deploy a minimal health-checked app to Vercel.

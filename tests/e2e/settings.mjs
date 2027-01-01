@@ -12,7 +12,6 @@ const RESEARCH_API_KEY = 'r'.repeat(40);
 
 const database = new URL(process.env.TEST_ADMIN_DATABASE_URL ?? 'postgres://127.0.0.1:54329');
 database.username = 'app_server';
-database.password = 'app_server';
 database.pathname = `/${DATABASE}`;
 
 /** Every variable is set, so a developer's .env.local cannot change the results. */

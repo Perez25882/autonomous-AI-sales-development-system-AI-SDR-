@@ -15,7 +15,13 @@
     "test:unit": "vitest run --project unit",
     "test:e2e": "playwright test",
     "db:migrate": "node scripts/migrate.mjs",
-    "check": "npm run lint && npm run test && npm run build && npm run test:e2e"
+    "test:services": "docker compose up --detach --wait",
+    "test:python": "npm run test:research && npm run test:training",
+    "test:research": "uv run --directory services/research --locked ruff check . && uv run --directory services/research --locked pytest -q",
+    "test:training": "uv lock --directory services/training --check && uv run --directory services/training --no-project --with ruff==0.17.8 ruff check . && uv run --directory services/training --no-project --with pytest==9.2.0 pytest -q",
+    "audit:npm": "npm audit --audit-level=high",
+    "audit:python": "node scripts/audit-python.mjs",
+    "verify": "npm run audit:npm && npm run audit:python && npm run lint && npm run test:python && npm run test:services && npm test && npm run build && npm run test:e2e"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",

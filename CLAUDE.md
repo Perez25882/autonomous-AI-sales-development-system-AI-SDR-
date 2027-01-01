@@ -32,7 +32,7 @@ For each milestone:
 2. Create or update a checklist.
 3. Implement only that milestone.
 4. Run lint, unit tests, integration tests, and build checks relevant to the change.
-5. Fix failures; do not hide or skip tests to make CI green.
+5. Fix failures; do not hide or skip tests to get a green result. The release gate is `npm run verify`, run locally; CI is optional.
 6. Report exact commands run and results.
 7. List remaining blockers and manual setup steps.
 8. Commit changes on a feature branch and open a pull request when GitHub access permits. Do not push directly to `main` unless the owner explicitly requests it.

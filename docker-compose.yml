@@ -1,9 +1,10 @@
-# Local development and test services. Credentials here are for this machine only.
+# Local test services. They hold invented data and listen on this machine only,
+# so the database takes no password. Never use this file for a real deployment.
 services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_HOST_AUTH_METHOD: trust
     ports: ['127.0.0.1:54329:5432']
     volumes: ['./tests/support/auth-init.sql:/docker-entrypoint-initdb.d/auth.sql:ro']
     healthcheck:
@@ -22,7 +23,7 @@ services:
       API_EXTERNAL_URL: http://127.0.0.1:54331
       GOTRUE_SITE_URL: http://127.0.0.1:3100
       GOTRUE_DB_DRIVER: postgres
-      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:postgres@postgres:5432/postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin@postgres:5432/postgres
       GOTRUE_JWT_SECRET: local-development-only-secret-of-sufficient-length
       GOTRUE_JWT_AUD: authenticated
       GOTRUE_JWT_ADMIN_ROLES: service_role

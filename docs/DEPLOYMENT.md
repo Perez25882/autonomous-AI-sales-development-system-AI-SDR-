@@ -1,6 +1,6 @@
 # Deployment
 
-Nothing is deployed. Each step below needs the owner. Do them in this order, and use a preview before production.
+Nothing is deployed. Run `npm run verify` first; deploy only a commit that passed. Each step below needs the owner. Do them in this order, and use a preview before production.
 
 Enter keys only in provider dashboards. Never put them in the repository or a chat.
 
@@ -78,4 +78,4 @@ Steps 3 to 5 are the first use of the live services. Local tests used stand-ins 
 - `NEXT_PUBLIC_` values are fixed when the app is built, so redeploy after changing them.
 
 ## GitHub
-The repository is public on purpose. Protect `main`, use pull requests, and turn on secret scanning with push protection. Checks run in GitHub Actions; they cannot start while the account has a billing problem.
+The repository is public on purpose. Protect `main`, use pull requests, and turn on secret scanning with push protection. Do not make GitHub Actions a required check: it is optional, and `npm run verify` on a development machine is the release gate.

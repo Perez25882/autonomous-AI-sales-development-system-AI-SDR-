@@ -30,7 +30,7 @@ This product handles business research and may eventually handle contact informa
 | Runaway AI use | Daily token limit reserved before each call, calls per minute, two attempts, no agent loop |
 | Agent token misuse | Stored as a hash, expires, read-only by default, rate limited, audited; no tool approves, sends or shares |
 | Secrets in the browser, logs or repository | Secret keys are refused in public variables; logs have no content or addresses; GitGuardian checks pull requests |
-| Vulnerable packages | Versions are pinned and `npm audit` runs in CI |
+| Vulnerable packages | Versions are pinned, and `npm run verify` audits npm and Python packages |
 
 ## Known limits
 - Database connections are always encrypted, but the server's certificate is not checked against Supabase's own authority.

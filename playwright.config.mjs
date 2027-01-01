@@ -18,7 +18,9 @@ export default defineConfig({
   timeout: 45_000,
   expect: { timeout: 15_000 },
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { ...devices['Desktop Chrome'], baseURL: at('app'), actionTimeout: 15_000, trace: 'retain-on-failure' },
+  // No traces: recording one injects a script into every frame. The demo preview's
+  // sandbox blocks it, and the tests then report a blocked script.
+  use: { ...devices['Desktop Chrome'], baseURL: at('app'), actionTimeout: 15_000, trace: 'off', screenshot: 'only-on-failure' },
   projects: [
     { name: 'setup', testMatch: 'setup.spec.js', use: { ...devices['Pixel 7'] } },
     { name: 'workflow', testMatch: 'workflow.spec.js' },
