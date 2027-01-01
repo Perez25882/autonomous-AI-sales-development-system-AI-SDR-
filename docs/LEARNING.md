@@ -36,10 +36,10 @@ uv run python train_lora.py --data reply_classification-v1.jsonl --base Qwen/Qwe
 
 1. Download the dataset from **AI and learning**.
 2. Run the program. It measures the model on held-out examples before and after, and writes `manifest.json` with hashes of the dataset and the result.
-3. Serve the merged model where the app can reach it. Ollama can import it: `ollama create NAME -f Modelfile`, where the Modelfile says `FROM ./output/merged`. Some model types need conversion to GGUF with llama.cpp first.
+3. Serve the merged model where the app can reach it, through any server with an OpenAI-compatible chat endpoint at `OLLAMA_BASE_URL`. For Ollama, convert `output/merged` to GGUF with llama.cpp, then run `ollama create NAME -f Modelfile` with `FROM ./model.gguf`. Importing the folder directly failed in our test with Ollama 0.40.26 on Linux, and the GGUF route has not been tested here.
 4. Upload `manifest.json` to register the model. The app checks that it belongs to a dataset it exported.
 5. Evaluate it like any other model, then decide.
 
 The dataset contains text from real conversations. Keep it private and delete it when you are done. `.gitignore` covers `*.jsonl` and model files.
 
-**No model has been fine-tuned for use.** The steps were tested with invented examples and a very small model, which was then thrown away.
+**No model has been fine-tuned for use.** The steps were tested with invented examples and a very small model, served by a small test server instead of Ollama.
