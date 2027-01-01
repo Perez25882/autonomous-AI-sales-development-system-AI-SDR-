@@ -29,3 +29,14 @@ browser-profiles/
 *.db
 *.log
 .DS_Store
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Training data and model weights are never committed
+/training-output/
+*.safetensors
+*.jsonl
