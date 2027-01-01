@@ -4,11 +4,12 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import postgres from 'postgres';
+import { tlsFor } from '../src/server/db.js';
 
 const DIRECTORY = new URL('../db/migrations/', import.meta.url);
 
 export async function migrate(url) {
-  const sql = postgres(url, { max: 1, onnotice: () => {}, prepare: false });
+  const sql = postgres(url, { max: 1, onnotice: () => {}, prepare: false, ssl: tlsFor(url) });
   const applied = [];
   try {
     await sql`create schema if not exists app_migrations`;

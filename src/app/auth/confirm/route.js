@@ -15,6 +15,6 @@ export async function GET(request) {
     : hash ? await supabase.auth.verifyOtp({ type: 'email', token_hash: hash }) : { error: true };
   // Always a fixed address, so the link cannot be used to redirect elsewhere.
   const destination = !error && (await getOwner()) ? '/' : '/login?failed=1';
-  if (destination !== '/') await supabase.auth.signOut().catch(() => {});
+  if (destination !== '/') await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
   return NextResponse.redirect(new URL(destination, core.appUrl));
 }

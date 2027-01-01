@@ -101,7 +101,8 @@ export async function runResearch(ownerId, leadId) {
       return { status: 'failed', failure: answer.failure };
     }
     const problems = answer.evidence.filter((item) => item.kind === 'problem').length;
-    const summary = `Read ${answer.pages.filter((page) => page.status && page.status < 400).length} page(s) and recorded ${answer.evidence.length} observations, ${problems} of them problems.`;
+    const read = answer.pages.filter((page) => page.status && page.status < 400).length;
+    const summary = `Read ${read} ${read === 1 ? 'page' : 'pages'} and recorded ${answer.evidence.length} observations, ${problems} of them problems.`;
     const [report] = await sql`insert into app.research_reports ${sql({
       lead_id: leadId, status: answer.status, url: known.company.website, final_url: answer.final_url,
       http_status: answer.http_status, pages: sql.json(answer.pages), summary, retrieved_at: answer.retrieved_at,

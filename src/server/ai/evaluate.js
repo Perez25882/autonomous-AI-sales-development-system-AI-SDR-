@@ -67,9 +67,9 @@ export async function evaluateModel(ownerId, modelId) {
       await new Promise((resolve) => setTimeout(resolve, 10_000));
       result = await generate(ownerId, { task: model.task, input: item.input, model });
     }
-    if (['budget', 'rate_limited', 'not_configured'].includes(result.reason) || Date.now() > deadline) {
+    if (['budget', 'rate_limited', 'not_configured', 'error'].includes(result.reason) || Date.now() > deadline) {
       // Stopping is honest; scoring the unanswered cases as wrong is not.
-      const cause = { budget: 'the daily AI limit was reached', not_configured: 'the provider is not configured' }[result.reason];
+      const cause = { budget: 'the daily AI limit was reached', not_configured: 'the provider is not configured', error: 'the provider could not be reached, or refused the key or model name' }[result.reason];
       throw new PermanentError(`Evaluation stopped: ${cause ?? 'the provider was too slow or limited requests'}`);
     }
     answers.push(!result.ok ? null : model.task === 'reply_classification' ? result.data.label : result.data);

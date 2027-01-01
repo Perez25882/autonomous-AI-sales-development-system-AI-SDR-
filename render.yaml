@@ -1,0 +1,15 @@
+# Optional research service. Creates nothing until the owner applies this
+# blueprint in Render. A free instance sleeps when idle and takes about a minute
+# to wake; the app waits and retries.
+services:
+  - type: web
+    name: research-service
+    runtime: docker
+    plan: free
+    rootDir: services/research
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      # Copy the generated value into the app's RESEARCH_API_KEY.
+      - key: RESEARCH_API_KEY
+        generateValue: true

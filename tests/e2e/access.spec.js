@@ -42,7 +42,9 @@ test('a genuine session for another account opens nothing', async ({ request }) 
   expect((await request.get('/api/export/leads', { headers: { cookie } })).status()).toBe(401);
 });
 
-test('an emailed link signs the owner in once, and signing out ends the session', async ({ page, browser }) => {
+test('an emailed link signs the owner in once, and signing out ends only that session', async ({ page, browser }) => {
+  const elsewhere = await (await browser.newContext()).newPage();
+  await signedIn(elsewhere);
   const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
   const unsigned = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ role: 'service_role', aud: 'authenticated', exp: Math.floor(Date.now() / 1000) + 300 })}`;
   const admin = `${unsigned}.${createHmac('sha256', JWT_SECRET).update(unsigned).digest('base64url')}`;
@@ -63,6 +65,8 @@ test('an emailed link signs the owner in once, and signing out ends the session'
   await page.context().addCookies(cookies);
   await page.goto('/leads');
   await expect(page).toHaveURL(/\/login$/);
+  await elsewhere.goto('/leads');
+  await expect(elsewhere).toHaveURL(/\/leads$/);
 });
 
 test('pages carry a strict script policy', async ({ request }) => {
@@ -79,6 +83,7 @@ test('pages carry a strict script policy', async ({ request }) => {
 
 test('machine endpoints refuse unproven callers', async ({ request }) => {
   expect((await request.post('/api/cron')).status()).toBe(401);
+  expect((await request.post('/api/upkeep')).status()).toBe(404);
   expect((await request.post('/api/cron', { headers: { authorization: `Bearer ${'x'.repeat(40)}` } })).status()).toBe(401);
   const { payload, headers } = signWebhook({ type: 'email.bounced', data: { email_id: 'email-1' } }, { secret: `whsec_${Buffer.from('wrong').toString('base64')}` });
   expect((await request.post('/api/webhooks/resend', { data: payload, headers })).status()).toBe(401);
@@ -91,6 +96,7 @@ test('machine endpoints refuse unproven callers', async ({ request }) => {
 test('unknown pages and records return a 404 with a way back', async ({ page }) => {
   expect((await page.goto('/does-not-exist')).status()).toBe(404);
   await page.getByRole('link', { name: /back/i }).click();
+  await expect(page.getByRole('form', { name: 'Sign in with a password' })).toBeVisible();
   await signedIn(page);
   for (const path of [`/leads/${NOBODY}`, '/leads/not-an-id', `/demos/${NOBODY}`]) {
     await page.goto(path);

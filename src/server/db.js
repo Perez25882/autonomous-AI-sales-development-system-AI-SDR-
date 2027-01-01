@@ -2,6 +2,9 @@ import postgres from 'postgres';
 
 let client;
 
+/** Encrypts every connection that leaves this machine, whatever the URL says. */
+export const tlsFor = (url) => (['localhost', '127.0.0.1'].includes(new URL(url).hostname) ? false : 'require');
+
 /** Lazily connects as app_server, a role that cannot read any table by itself. */
 function connection() {
   if (!client) {
@@ -12,7 +15,8 @@ function connection() {
       max: 5,
       idle_timeout: 20,
       connect_timeout: 10,
-      connection: { statement_timeout: 15000, application_name: 'web' },
+      connection: { application_name: 'web' },
+      ssl: tlsFor(process.env.DATABASE_URL),
     });
   }
   return client;

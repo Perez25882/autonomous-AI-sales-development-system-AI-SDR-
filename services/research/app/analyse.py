@@ -233,7 +233,8 @@ def find_problems(report: Report, home: Parsed, pages: list[Parsed], broken: lis
     # JavaScript, which this reader does not run.
     if len(home.text) < 200:
         return
-    seen = f"Checked {len(pages)} page(s): " + ", ".join(urlsplit(page.url).path for page in pages)
+    paths = ", ".join(urlsplit(page.url).path for page in pages)
+    seen = f"Checked {len(pages)} page{'' if len(pages) == 1 else 's'}: {paths}"
     links = [link.lower() for page in pages for link, _ in page.links]
     embeds = [frame.get("src", "").lower() for page in pages for frame in page.soup.find_all("iframe")]
     sources = [script.lower() for page in pages for script in page.scripts]

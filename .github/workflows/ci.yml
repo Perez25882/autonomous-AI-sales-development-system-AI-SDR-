@@ -12,14 +12,14 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Actions are pinned to commits because tags can be moved.
 jobs:
-  verify:
+  web:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: 1
     steps:
-      # Actions are pinned to commits because tags can be moved.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -28,9 +28,13 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm audit --audit-level=high
       - run: npm run lint
+      - run: docker compose up --detach --wait
       - run: npm test
       - run: npm run build
+      # The browser tests start the real research service.
+      - run: pipx install uv==0.11.32
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -39,3 +43,24 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv==0.11.32
+      - name: Research service
+        working-directory: services/research
+        run: |
+          uv sync --locked
+          uv run ruff check .
+          uv run pytest -q
+          docker build .
+      - name: Training program, without the large model libraries
+        working-directory: services/training
+        run: |
+          uv lock --check
+          uv run --no-project --with pytest==9.2.0 --with ruff==0.17.8 sh -c "ruff check . && pytest -q"

@@ -22,6 +22,7 @@ begin
   end if;
 end $$;
 grant app_user to app_server;
+alter role app_server set statement_timeout = '15s';
 grant usage on schema app to app_user, app_server;
 
 create function app.current_owner() returns uuid
@@ -96,7 +97,7 @@ create table app.audit_events (
   entity_type text not null,
   entity_id uuid,
   detail jsonb not null default '{}' check (pg_column_size(detail) <= 8192),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default clock_timestamp()
 );
 create index on app.audit_events (owner_id, created_at desc);
 create index on app.audit_events (entity_id);

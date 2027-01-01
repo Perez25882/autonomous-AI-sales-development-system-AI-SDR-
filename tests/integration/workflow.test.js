@@ -399,6 +399,14 @@ describe('models, datasets, and learning', () => {
     await expect(learning.activateModel(A, strong.id)).rejects.toThrow('prompt has changed');
   });
 
+  it('records no evaluation when the provider does not answer', async () => {
+    const model = await register('unreachable');
+    aiAnswer = () => ({ status: 404, body: { error: 'model not found' } });
+    expect(await evaluate(model)).toBeUndefined();
+    const job = await one((sql) => sql`select status, error from app.jobs where payload ->> 'model_id' = ${model.id}`);
+    expect(job).toMatchObject({ status: 'failed', error: expect.stringContaining('could not be reached') });
+  });
+
   it('drafts with a promoted model, cites evidence, and falls back when it misbehaves', async () => {
     const model = await register('writer', 'outreach_draft');
     const write = (json, extra = '') => {

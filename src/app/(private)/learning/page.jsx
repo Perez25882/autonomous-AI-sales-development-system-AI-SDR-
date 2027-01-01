@@ -10,7 +10,7 @@ import * as actions from '../../actions.js';
 export const metadata = { title: 'AI and learning' };
 const TASKS = { reply_classification: 'Labelling replies', outreach_draft: 'Writing messages', demo_copy: 'Writing demo text' };
 const DATASETS = { reply_classification: 'Confirmed replies', outreach_draft: 'Messages you approved and sent', lead_scoring: 'Recorded outcomes' };
-const METRICS = { accuracy: 'correct', opt_out_recall: 'opt-outs caught', unaided_opt_out_recall: 'of them without the rules', valid: 'followed the rules', answered: 'answered' };
+const METRICS = { accuracy: 'correct', opt_out_recall: 'of opt-outs caught', unaided_opt_out_recall: 'of opt-outs caught without help from the rules', valid: 'followed the rules', answered: 'answered' };
 const show = (metrics) => Object.entries(METRICS).filter(([key]) => key in metrics).map(([key, text]) => `${Math.round(metrics[key] * 100)}% ${text}`).join(', ');
 const Hidden = ({ id }) => <input type="hidden" name="id" value={id} />;
 

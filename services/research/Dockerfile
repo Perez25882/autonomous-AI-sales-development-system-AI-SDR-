@@ -1,5 +1,5 @@
 FROM python:3.13-slim
-COPY --from=ghcr.io/astral-sh/uv:0.11.32 /uv /bin/uv
+RUN pip install --no-cache-dir uv==0.11.32
 WORKDIR /srv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PYTHONUNBUFFERED=1
 COPY pyproject.toml uv.lock ./

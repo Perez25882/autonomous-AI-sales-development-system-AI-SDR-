@@ -38,7 +38,8 @@ export function scoreLead({ company, owner, services, evidence, report, contacts
     fit: {
       value: targeted ? (industryFit ? 0.5 : 0) + (countryFit ? 0.5 : 0) : 0.5,
       reason: targeted
-        ? `Industry ${industryFit ? 'matches' : 'does not match'} and country ${countryFit ? 'matches' : 'does not match'} your targets`
+        ? [[owner.target_industries, 'type of business', industryFit], [owner.target_countries, 'country', countryFit]]
+          .filter(([targets]) => targets.length).map(([, name, fits]) => `The ${name} ${fits ? 'is' : 'is not'} one of your targets`).join('. ')
         : 'You have not set target industries or countries, so this is neutral',
       evidence_ids: [],
     },

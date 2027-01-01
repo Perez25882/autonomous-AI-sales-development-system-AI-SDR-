@@ -17,6 +17,9 @@ test('every page is accessible, fits the screen, and has no script errors', asyn
   for (const path of [...PAGES, lead, demo]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // The navigation exists only when signed in, so the login page cannot pass as this one.
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(path);
     // Opens the hidden parts too, because they can also overflow or lack labels.
     await page.evaluate(() => document.querySelectorAll('details').forEach((item) => { item.open = true; }));
     await check(page, path);

@@ -102,7 +102,7 @@ create table app.activities (
   lead_id uuid not null,
   kind text not null check (length(kind) between 1 and 60),
   summary text not null check (length(summary) between 1 and 1000),
-  created_at timestamptz not null default now(),
+  created_at timestamptz not null default clock_timestamp(),
   foreign key (owner_id, lead_id) references app.leads (owner_id, id) on delete cascade
 );
 create index on app.activities (lead_id, created_at desc);

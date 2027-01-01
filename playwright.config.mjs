@@ -18,7 +18,7 @@ export default defineConfig({
   timeout: 45_000,
   expect: { timeout: 15_000 },
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { ...devices['Desktop Chrome'], baseURL: at('app'), trace: 'retain-on-failure' },
+  use: { ...devices['Desktop Chrome'], baseURL: at('app'), actionTimeout: 15_000, trace: 'retain-on-failure' },
   projects: [
     { name: 'setup', testMatch: 'setup.spec.js', use: { ...devices['Pixel 7'] } },
     { name: 'workflow', testMatch: 'workflow.spec.js' },

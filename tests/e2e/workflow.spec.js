@@ -202,7 +202,7 @@ test('the outcome reaches analytics, the audit trail, and the export', async () 
   for (const entry of ['draft: approved', 'message: sent', 'demo: shared', 'outcome: recorded']) await expect(page.getByText(entry).first()).toBeVisible();
 
   await page.goto('/settings');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Leads', exact: true }).last().click()]);
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 15_000 }), section('Export your data').getByRole('link', { name: 'Leads' }).click()]);
   const csv = await readFile(await download.path(), 'utf8');
   expect(csv).toContain(COMPANY);
 });

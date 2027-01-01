@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -10,9 +11,14 @@ const ITEMS = [
 
 export function Nav({ waiting }) {
   const path = usePathname();
+  const list = useRef(null);
+  // On a phone the menu scrolls sideways, so bring the current page into view.
+  useEffect(() => {
+    list.current?.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [path]);
   return (
     <nav aria-label="Main" className="nav">
-      <ul>
+      <ul ref={list}>
         {ITEMS.map(([href, text]) => (
           <li key={href}>
             <Link href={href} aria-current={(href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined}>
