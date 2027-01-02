@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "git": { "deploymentEnabled": false },
+  "functions": {
+    "src/app/api/upkeep/route.js": {
+      "maxDuration": 300,
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "upkeep": { "schedule": "0 6 * * *", "function": "api/upkeep" }
+  }
+}

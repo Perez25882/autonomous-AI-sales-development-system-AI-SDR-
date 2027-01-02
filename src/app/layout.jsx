@@ -9,16 +9,13 @@ export const metadata = {
 
 export const viewport = { colorScheme: 'light dark' };
 
+// Every page needs its own script nonce, so none can be built in advance.
+export const dynamic = 'force-dynamic';
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>
-        <header className="site-header">
-          <span className="brand">{APP_NAME}</span>
-          <span className="brand-note">Working title</span>
-        </header>
-        <main>{children}</main>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
